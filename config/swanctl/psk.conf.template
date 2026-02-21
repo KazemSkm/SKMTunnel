@@ -1,0 +1,7 @@
+secrets {
+  ike-psk {
+    id-1 = __LOCAL_ID__
+    id-2 = __REMOTE_ID__
+    secret = "__PSK__"
+  }
+}

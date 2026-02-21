@@ -1,0 +1,19 @@
+[Unit]
+Description=Health check for IPsec tunnel over ipsec0
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/skm-tunnel/tunnel.env
+ExecStart=/bin/bash -ceu '
+  : "${REMOTE_TUN_IP_HOST:?missing REMOTE_TUN_IP_HOST}"
+  : "${STRONGSWAN_SERVICE:?missing STRONGSWAN_SERVICE}"
+  if ! ping -c 2 -W 2 "${REMOTE_TUN_IP_HOST}" >/dev/null 2>&1; then
+    echo "[tunnel-health] tunnel ping failed, restarting ${STRONGSWAN_SERVICE}" >&2
+    systemctl restart "${STRONGSWAN_SERVICE}"
+    sleep 2
+    swanctl --load-all
+    swanctl --initiate --child net || true
+  fi
+'

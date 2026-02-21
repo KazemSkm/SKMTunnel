@@ -1,0 +1,28 @@
+[Unit]
+Description=Create and configure XFRM interface %i for IPsec tunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/skm-tunnel/tunnel.env
+ExecStart=/bin/bash -ceu '
+  IFACE="%i"
+  : "${DEV_IFACE:?missing DEV_IFACE}"
+  : "${IF_ID:?missing IF_ID}"
+  : "${LOCAL_TUN_IP:?missing LOCAL_TUN_IP}"
+  : "${REMOTE_TUN_IP_HOST:?missing REMOTE_TUN_IP_HOST}"
+  ip link show "${IFACE}" >/dev/null 2>&1 || ip link add "${IFACE}" type xfrm if_id "${IF_ID}" dev "${DEV_IFACE}"
+  ip addr replace "${LOCAL_TUN_IP}" dev "${IFACE}"
+  ip link set "${IFACE}" mtu "${IPSEC_MTU:-1436}" up
+  ip route replace "${REMOTE_TUN_IP_HOST}/32" dev "${IFACE}"
+'
+ExecStop=/bin/bash -ceu '
+  IFACE="%i"
+  ip route del "${REMOTE_TUN_IP_HOST}/32" dev "${IFACE}" 2>/dev/null || true
+  ip link del "${IFACE}" 2>/dev/null || true
+'
+
+[Install]
+WantedBy=multi-user.target

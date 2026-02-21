@@ -1,0 +1,14 @@
+# Environment/secrets
+.env
+*.env
+!config/env.example
+
+# Logs and temp
+*.log
+*.tmp
+*.swp
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/

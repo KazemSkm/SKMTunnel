@@ -1,0 +1,21 @@
+table inet skm_tunnel {
+  chain prerouting {
+    type nat hook prerouting priority dstnat;
+    policy accept;
+__NFT_PREROUTING_RULES__
+  }
+
+  chain forward {
+    type filter hook forward priority filter;
+    policy drop;
+    ct state established,related accept
+    iifname "ipsec0" oifname "__DEV_IFACE__" ct state established,related accept
+__NFT_FORWARD_RULES__
+  }
+
+  chain postrouting {
+    type nat hook postrouting priority srcnat;
+    policy accept;
+__NFT_POSTROUTING_RULES__
+  }
+}

@@ -1,0 +1,38 @@
+connections {
+  site2site {
+    version = 2
+    local_addrs = __LOCAL_PUBLIC__
+    remote_addrs = __REMOTE_PUBLIC__
+    mobike = no
+    fragmentation = yes
+    dpd_delay = 30s
+    encap = yes
+    proposals = aes256gcm16-prfsha384-ecp384,aes256-sha256-modp2048
+
+    local {
+      auth = psk
+      id = __LOCAL_ID__
+    }
+
+    remote {
+      auth = psk
+      id = __REMOTE_ID__
+    }
+
+    children {
+      net {
+        mode = tunnel
+        local_ts = 0.0.0.0/0
+        remote_ts = 0.0.0.0/0
+        if_id_in = __IF_ID__
+        if_id_out = __IF_ID__
+        esp_proposals = aes256gcm16-ecp384,aes256-sha256-modp2048
+        dpd_action = restart
+        start_action = trap
+        close_action = restart
+        rekey_time = 1h
+        life_time = 8h
+      }
+    }
+  }
+}
